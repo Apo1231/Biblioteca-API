@@ -25,8 +25,6 @@ uso de interfaces, fuera de eso si lo fui construyendo de a poco paso a paso
 
 --Horas invertidas aprox: 12-15 utiles esparcidas en 6 dias
 
-Resumen: SI entendi el concepto de la API como servicio local. Aprendi a implementar
-lista, cola y pila en diferentes aspectos.
 
 
 
