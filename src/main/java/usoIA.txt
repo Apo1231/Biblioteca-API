@@ -1,0 +1,33 @@
+Para este proyecto SI se hizo uso de inteligencia artificial para las siguientes acciones:
+(texto redactado por mi jeje)
+--Creacion del archivo endpoints.txt en base a las instrucciones dadas por el profe
+--Creacion del archivo codigos http para una respuesta solida y facil de acceder al momento de codificar errores
+
+--Investigacion en el uso de anotaciones spring como requestparam/body, autowired
+--Investigacion en el uso de lambda e interfaces
+--Investigacion en el uso de errores HTML
+--Investigacion en la relacion modular entre archivos
+
+--Correccion de errores sin salida
+
+--Uso de dependencia swagger y testeo con endpoints
+
+--Prueba de uso sin enums ActionType y si con String (no termine de dominar el concepto de enums y preferi omitirlo)
+
+--Preguntas generales
+
+En resumen, el uso de inteligencia artificial SI fue necesario para solidificar
+el programa realizando todas las acciones anteriores, cosas que me hubieran llevado
+mucho mas tiempo. Puede preguntarme sobre cualquier parte del código excepto el detalle interno de interfaces
+y le puedo responder libremente, dado que me sirvio de apoyo la IA, mas no de base completa
+para mi trabajo. El UNICO tema que no termine de entender fue el
+uso de interfaces, fuera de eso si lo fui construyendo de a poco paso a paso
+
+--Horas invertidas aprox: 12-15 utiles esparcidas en 6 dias
+
+Resumen: SI entendi el concepto de la API como servicio local. Aprendi a implementar
+lista, cola y pila en diferentes aspectos.
+
+
+
+

@@ -1,0 +1,160 @@
+//archivo SI generado con ia, hecho para ir memorizando los codigos
+y tener una presentacion mas elegante en los metodos que devuelven error, se hizo
+copi peis en la declaracuion de errores, pero hasta ahi, no los termine
+de dominar
+================================================================================
+           CÓDIGOS HTTP - REFERENCIA RÁPIDA PARA API REST
+================================================================================
+CÓDIGOS DE ÉXITO (2xx)
+--------------------------------------------------------------------------------
+
+200 OK
+├─ Uso: Operaciones exitosas generales (GET, consultas)
+├─ Spring: ResponseEntity.ok(data)
+└─ Ejemplo: Listar libros, obtener usuario por ID
+
+201 CREATED
+├─ Uso: Recurso creado exitosamente (POST)
+├─ Spring: ResponseEntity.status(HttpStatus.CREATED).body(data)
+└─ Ejemplo: Crear libro, crear usuario, crear préstamo
+
+
+CÓDIGOS DE ERROR DEL CLIENTE (4xx)
+--------------------------------------------------------------------------------
+
+400 BAD REQUEST
+├─ Uso: Datos inválidos o lógica de negocio no cumplida
+├─ Spring: ResponseEntity.badRequest().build()
+└─ Ejemplo: Usuario no existe, libro inactivo, préstamo ya devuelto
+
+404 NOT FOUND
+├─ Uso: Recurso solicitado no existe
+├─ Spring: ResponseEntity.notFound().build()
+└─ Ejemplo: Libro con ID inexistente, usuario no encontrado
+
+
+================================================================================
+                           PLANTILLAS DE CÓDIGO
+================================================================================
+
+ÉXITO CON DATOS (200):
+------------------------------------------------------------
+return ResponseEntity.ok(objeto);
+
+
+CREACIÓN EXITOSA (201):
+------------------------------------------------------------
+return ResponseEntity.status(HttpStatus.CREATED).body(objeto);
+
+
+ERROR DE VALIDACIÓN (400):
+------------------------------------------------------------
+return ResponseEntity.badRequest().build();
+
+// Con mensaje de error:
+return ResponseEntity.badRequest().body(Map.of("error", mensaje));
+
+
+RECURSO NO ENCONTRADO (404):
+------------------------------------------------------------
+return ResponseEntity.notFound().build();
+
+
+================================================================================
+                        DECISIÓN DE CÓDIGO A USAR
+================================================================================
+
+┌─ ¿Es GET (consulta)?
+│  └─ ¿Encontró el recurso?
+│     ├─ SÍ → 200 OK
+│     └─ NO → 404 NOT FOUND
+│
+├─ ¿Es POST (crear)?
+│  └─ ¿Se validó y creó correctamente?
+│     ├─ SÍ → 201 CREATED
+│     └─ NO → 400 BAD REQUEST
+│
+├─ ¿Es PUT (actualizar)?
+│  └─ ¿El recurso existe y se actualizó?
+│     ├─ SÍ → 200 OK
+│     └─ NO → 404 NOT FOUND o 400 BAD REQUEST
+│
+└─ ¿Es DELETE (eliminar)?
+   └─ ¿El recurso existe y se eliminó?
+      ├─ SÍ → 200 OK
+      └─ NO → 404 NOT FOUND
+
+
+================================================================================
+                      EJEMPLOS APLICADOS AL PROYECTO
+================================================================================
+
+BookController:
+------------------------------------------------------------
+POST   /api/books              → 201 CREATED (libro creado)
+GET    /api/books              → 200 OK (lista de libros)
+GET    /api/books/{id}         → 200 OK o 404 NOT FOUND
+GET    /api/books/search       → 200 OK (búsqueda)
+PUT    /api/books/{id}/status  → 200 OK o 404 NOT FOUND
+
+UserController:
+------------------------------------------------------------
+POST   /api/users              → 201 CREATED (usuario creado)
+GET    /api/users              → 200 OK (lista de usuarios)
+GET    /api/users/{id}         → 200 OK o 404 NOT FOUND
+
+LoanController:
+------------------------------------------------------------
+POST   /api/loans              → 201 CREATED o 200 OK (según caso)
+POST   /api/loans/{id}/return  → 200 OK o 400 BAD REQUEST
+GET    /api/loans/active       → 200 OK
+GET    /api/loans/user/{id}    → 200 OK
+
+ReservationController:
+------------------------------------------------------------
+GET    /api/reservations/book/{id}  → 200 OK o 404 NOT FOUND
+DELETE /api/reservations            → 200 OK o 400 BAD REQUEST
+
+HistoryController:
+------------------------------------------------------------
+GET    /api/history       → 200 OK
+POST   /api/history/undo  → 200 OK o 400 BAD REQUEST
+
+
+================================================================================
+                            REGLAS GENERALES
+================================================================================
+
+1. Usar 201 CREATED solo en POST cuando se crea un recurso nuevo
+2. Usar 200 OK para operaciones exitosas generales
+3. Usar 404 NOT FOUND cuando el ID no existe en la colección
+4. Usar 400 BAD REQUEST para errores de validación o reglas de negocio
+5. Siempre usar .build() cuando NO se devuelve body (errores)
+6. Siempre usar .body(objeto) cuando SÍ se devuelve información
+
+
+================================================================================
+                           NOTAS ADICIONALES
+================================================================================
+
+- ResponseEntity es la clase de Spring para construir respuestas HTTP
+- HttpStatus es el enum con todos los códigos estándar
+- .ok() es atajo para status(200)
+- .badRequest() es atajo para status(400)
+- .notFound() es atajo para status(404)
+- .status(HttpStatus.CREATED) se usa cuando no hay atajo
+
+
+================================================================================
+                         REFERENCIAS CONSULTADAS
+================================================================================
+
+- Mozilla Developer Network (MDN) - Códigos HTTP
+- Spring Framework Documentation
+- REST API Best Practices
+- Estándar HTTP/1.1 (RFC 2616)
+
+
+================================================================================
+FIN DEL ARCHIVO
+================================================================================

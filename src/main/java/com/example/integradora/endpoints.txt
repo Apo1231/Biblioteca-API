@@ -1,0 +1,617 @@
+📋 GUÍA COMPLETA DE TESTEO EN SWAGGER
+URL Swagger: http://localhost:8080/swagger-ui.html
+
+FASE 1: CREAR DATOS BASE
+✅ Test 1: Crear Usuario 1
+//SI
+Endpoint: POST /api/users
+
+Body:
+
+json
+{
+  "name": "Ana García",
+  "email": "ana@mail.com"
+}
+Resultado esperado: 201 Created, id: 1
+
+✅ Test 2: Crear Usuario 2
+//SI
+Endpoint: POST /api/users
+
+Body:
+
+json
+{
+  "name": "Carlos López",
+  "email": "carlos@mail.com"
+}
+Resultado esperado: 201 Created, id: 2
+
+✅ Test 3: Crear Usuario 3
+//SI
+Endpoint: POST /api/users
+
+Body:
+
+json
+{
+  "name": "María Fernández",
+  "email": "maria@mail.com"
+}
+Resultado esperado: 201 Created, id: 3
+
+✅ Test 4: Crear Libro 1 (1 copia - para probar waitlist)
+Endpoint: POST /api/books
+
+Body:
+
+json
+{
+  "title": "Cien años de soledad",
+  "author": "Gabriel García Márquez",
+  "category": "Ficción",
+  "totalCopies": 1
+}
+Resultado esperado: 201 Created, id: 1, availableCopies: 1
+
+✅ Test 5: Crear Libro 2 (3 copias)
+//SI
+Endpoint: POST /api/books
+
+Body:
+
+json
+{
+  "title": "El principito",
+  "author": "Antoine de Saint-Exupéry",
+  "category": "Infantil",
+  "totalCopies": 3
+}
+Resultado esperado: 201 Created, id: 2, availableCopies: 3
+
+✅ Test 6: Crear Libro 3 (2 copias)
+//SI
+Endpoint: POST /api/books
+
+Body:
+
+json
+{
+  "title": "1984",
+  "author": "George Orwell",
+  "category": "Ficción",
+  "totalCopies": 2
+}
+Resultado esperado: 201 Created, id: 3, availableCopies: 2
+
+✅ Test 7: Verificar usuarios creados
+//SI
+Endpoint: GET /api/users
+
+Sin body
+
+Resultado esperado: Array con 3 usuarios
+
+✅ Test 8: Verificar libros creados
+//SI
+Endpoint: GET /api/books
+
+Sin body
+
+Resultado esperado: Array con 3 libros
+
+FASE 2: PRÉSTAMO CASO A (con copias disponibles)
+✅ Test 9: Ana pide "Cien años" (hay copias)
+//SI
+Endpoint: POST /api/loans
+
+Body:
+
+json
+{
+  "userId": 1,
+  "bookId": 1
+}
+Resultado esperado:
+
+201 Created
+
+Loan con id: 1, status: "ACTIVE"
+
+✅ Test 10: Verificar que availableCopies bajó a 0
+//SI
+Endpoint: GET /api/books/1
+
+Sin body
+
+Resultado esperado: availableCopies: 0 (bajó de 1 a 0)
+
+✅ Test 11: Ver préstamos activos
+//SI
+Endpoint: GET /api/loans/active
+
+Sin body
+
+Resultado esperado: Array con 1 préstamo (el de Ana)
+
+✅ Test 12: Ver préstamos de Ana
+//SI
+Endpoint: GET /api/loans/user/1
+
+Sin body
+
+Resultado esperado: Array con 1 préstamo
+
+✅ Test 13: Ver historial (debe tener 1 acción)
+//SI
+Endpoint: GET /api/history
+
+Sin body
+
+Resultado esperado:
+
+Array con 1 acción
+
+actionType: "CREATE_LOAN"
+
+previousAvailableCopies: 1
+
+FASE 3: PRÉSTAMO CASO B (sin copias - waitlist)
+✅ Test 14: Carlos pide "Cien años" (no hay copias)
+//SI
+Endpoint: POST /api/loans
+
+Body:
+
+json
+{
+  "userId": 2,
+  "bookId": 1
+}
+Resultado esperado:
+
+200 OK (NO 201)
+
+Mensaje: "No hay copias disponibles. Has sido agregado a la lista de espera."
+
+✅ Test 15: María pide "Cien años" (tampoco hay)
+//SI
+Endpoint: POST /api/loans
+
+Body:
+
+json
+{
+  "userId": 3,
+  "bookId": 1
+}
+Resultado esperado: Mismo mensaje de waitlist
+
+✅ Test 16: Ver waitlist del libro 1
+//SI
+Endpoint: GET /api/reservations/book/1
+
+Sin body
+
+Resultado esperado:
+
+json
+{
+  "bookId": 1,
+  "waitlist": [
+    {"position": 1, "userId": 2, "userName": "Carlos López"},
+    {"position": 2, "userId": 3, "userName": "María Fernández"}
+  ]
+}
+✅ Test 17: Verificar que availableCopies sigue en 0
+//SI
+Endpoint: GET /api/books/1
+
+Sin body
+
+Resultado esperado: availableCopies: 0 (no bajó a negativo)
+
+✅ Test 18: Ver historial (debe tener 3 acciones)
+//SI
+Endpoint: GET /api/history
+
+Sin body
+
+Resultado esperado:
+
+Acción 1: CREATE_LOAN (Ana)
+
+Acción 2: ADD_TO_WAITLIST (Carlos)
+
+Acción 3: ADD_TO_WAITLIST (María)
+
+FASE 4: DEVOLUCIÓN CASO A (waitlist NO vacía)
+✅ Test 19: Ana devuelve "Cien años"
+//SI
+Endpoint: POST /api/loans/1/return
+
+Sin body (el ID va en la URL)
+
+Resultado esperado:
+
+200 OK
+
+Mensaje: "Libro devuelto. Usuario 2 recibió el préstamo automáticamente."
+
+✅ Test 20: Ver préstamos activos
+//SI
+Endpoint: GET /api/loans/active
+
+Sin body
+
+Resultado esperado:
+
+Array con 1 préstamo
+
+userId: 2 (Carlos)
+
+status: "ACTIVE"
+
+✅ Test 21: Ver préstamos de Ana
+//SI
+Endpoint: GET /api/loans/user/1
+
+Sin body
+
+Resultado esperado:
+
+Array con 1 préstamo
+
+status: "RETURNED"
+
+
+✅ Test 22: Verificar que availableCopies sigue en 0
+//SI
+Endpoint: GET /api/books/1
+
+Sin body
+
+Resultado esperado: availableCopies: 0 (no cambió, Carlos tomó la copia)
+
+✅ Test 23: Ver waitlist actualizada
+//SI
+Endpoint: GET /api/reservations/book/1
+
+Sin body
+
+Resultado esperado:
+
+json
+{
+  "bookId": 1,
+  "waitlist": [
+    {"position": 1, "userId": 3, "userName": "María Fernández"}
+  ]
+}
+(Carlos salió, solo queda María)
+
+✅ Test 24: Verificar historial (sigue en 3)
+//SI
+Endpoint: GET /api/history
+
+Sin body
+
+Resultado esperado: Sigue teniendo 3 acciones (devolución NO se registra)
+
+FASE 5: DEVOLUCIÓN CASO B (waitlist vacía)
+✅ Test 25: Ana pide "El principito"
+//SI
+Endpoint: POST /api/loans
+
+Body:
+
+json
+{
+  "userId": 1,
+  "bookId": 2
+}
+Resultado esperado: 201 Created, préstamo creado
+
+✅ Test 26: Verificar availableCopies de libro 2
+//SI
+Endpoint: GET /api/books/2
+
+Sin body
+
+Resultado esperado: availableCopies: 2 (bajó de 3 a 2)
+
+✅ Test 27: Ana devuelve "El principito" (sin waitlist)
+//SI
+Endpoint: POST /api/loans/3/return
+
+Sin body (el ID puede variar, verifica cuál es el de Ana)
+
+Resultado esperado:
+
+200 OK
+
+Mensaje: "Libro devuelto. Copia ahora disponible."
+
+✅ Test 28: Verificar que availableCopies subió
+//SI
+Endpoint: GET /api/books/2
+
+Sin body
+
+Resultado esperado: availableCopies: 3 (subió de 2 a 3)
+
+FASE 6: BÚSQUEDAS
+✅ Test 29: Buscar por título
+//SI
+Endpoint: GET /api/books/search
+
+Query params: title=principito
+
+Sin body
+
+Resultado esperado: Array con 1 libro (El principito)
+
+✅ Test 30: Buscar por autor
+//SI
+Endpoint: GET /api/books/search
+
+Query params: author=Orwell
+
+Sin body
+
+Resultado esperado: Array con 1 libro (1984)
+
+✅ Test 31: Buscar por categoría
+//SI
+Endpoint: GET /api/books/search
+
+Query params: category=Ficción
+
+Sin body
+
+Resultado esperado: Array con 2 libros (Cien años y 1984)
+
+✅ Test 32: Buscar combinado
+//SI
+Endpoint: GET /api/books/search
+
+Query params: title=1984&author=Orwell
+
+Sin body
+
+Resultado esperado: Array con 1 libro (1984)
+
+FASE 7: CANCELAR RESERVA
+✅ Test 33: María cancela su reserva
+//SI
+Endpoint: DELETE /api/reservations
+
+Query params: userId=3&bookId=1
+
+Sin body
+
+Resultado esperado:
+
+200 OK
+
+Mensaje: "Reserva cancelada exitosamente."
+
+✅ Test 34: Verificar waitlist vacía
+//SI
+Endpoint: GET /api/reservations/book/1
+
+Sin body
+
+Resultado esperado:
+
+json
+{
+  "bookId": 1,
+  "waitlist": []
+}
+FASE 8: UNDO (deshacer acciones)
+✅ Test 35: Agregar María otra vez a waitlist
+//SI
+Endpoint: POST /api/loans
+
+Body:
+
+json
+{
+  "userId": 3,
+  "bookId": 1
+}
+Resultado esperado: Entra a waitlist
+
+✅ Test 36: Ver historial antes de UNDO
+//SI
+Endpoint: GET /api/history
+
+Sin body
+
+Resultado esperado: Debe tener varias acciones en el stack
+
+✅ Test 37: UNDO (deshacer última acción)
+//SI
+Endpoint: POST /api/history/undo
+
+Sin body
+
+Resultado esperado:
+
+200 OK
+
+Mensaje: "Se deshizo la reserva del usuario en la lista de espera."
+
+✅ Test 38: Verificar que María salió de waitlist
+//SI
+Endpoint: GET /api/reservations/book/1
+
+Sin body
+
+Resultado esperado: Waitlist vacía
+
+✅ Test 39: UNDO otra vez (deshacer CREATE_LOAN)
+//SI
+Endpoint: POST /api/history/undo
+
+Sin body
+
+Resultado esperado:
+
+Deshace el préstamo de Carlos
+
+availableCopies del libro 1 sube
+
+FASE 9: CAMBIAR STATUS DE LIBRO
+✅ Test 40: Desactivar libro 1
+//SI
+Endpoint: PUT /api/books/1/status
+
+Query params: active=false
+
+Sin body
+
+Resultado esperado: 200 OK, active: false
+
+✅ Test 41: Intentar prestar libro inactivo
+//SI
+Endpoint: POST /api/loans
+
+Body:
+
+json
+{
+  "userId": 1,
+  "bookId": 1
+}
+Resultado esperado:
+
+400 Bad Request
+
+Error: "Book is not active"
+
+✅ Test 42: Reactivar libro 1
+//SI
+Endpoint: PUT /api/books/1/status
+
+Query params: active=true
+
+Sin body
+
+Resultado esperado: 200 OK, active: true
+
+FASE 10: VALIDACIONES DE ERRORES
+//SI
+✅ Test 43: Usuario inexistente
+Endpoint: GET /api/users/999
+
+Sin body
+
+Resultado esperado: 404 Not Found
+
+✅ Test 44: Libro inexistente
+//SI
+Endpoint: GET /api/books/999
+
+Sin body
+
+Resultado esperado: 404 Not Found
+
+✅ Test 45: Préstamo con usuario inexistente
+//SI
+Endpoint: POST /api/loans
+
+Body:
+
+json
+{
+  "userId": 999,
+  "bookId": 1
+}
+Resultado esperado: 400 Bad Request, error "User not found"
+
+✅ Test 46: Préstamo con libro inexistente
+//SI
+Endpoint: POST /api/loans
+
+Body:
+
+json
+{
+  "userId": 1,
+  "bookId": 999
+}
+Resultado esperado: 400 Bad Request, error "Book not found"
+
+✅ Test 47: Devolver préstamo ya devuelto
+//SI
+Endpoint: POST /api/loans/1/return
+
+Sin body (prueba con un préstamo que ya devolviste antes)
+
+Resultado esperado: 400 Bad Request, error "Loan already returned"
+
+✅ Test 48: UNDO con historial vacío
+//SI
+Endpoint: POST /api/history/undo
+
+Sin body (haz varios UNDO hasta vaciar el stack)
+
+Resultado esperado: 400 Bad Request, error "No hay acciones para deshacer"
+
+✅ Test 49: Cancelar reserva inexistente
+//SI
+Endpoint: DELETE /api/reservations
+
+Query params: userId=1&bookId=2
+
+Sin body
+
+Resultado esperado: 400 Bad Request, error "User not in waitlist"
+
+✅ Test 50: Obtener usuario específico
+Endpoint: GET /api/users/1
+
+Sin body
+
+Resultado esperado: 200 OK, datos de Ana
+
+📊 RESUMEN
+Total de tests: 50
+
+Setup inicial: 8 tests
+
+Préstamo CASO A: 5 tests
+
+Préstamo CASO B (waitlist): 5 tests
+
+Devolución CASO A: 6 tests
+
+Devolución CASO B: 4 tests
+
+Búsquedas: 4 tests
+
+Cancelar reserva: 2 tests
+
+UNDO: 4 tests
+
+Cambiar status: 3 tests
+
+Validaciones: 9 tests
+
+🎯 CHECKLIST RÁPIDO
+Después de cada fase, verifica:
+
+✅ availableCopies nunca negativo
+
+✅ availableCopies <= totalCopies
+
+✅ Historial solo tiene CREATE_LOAN y ADD_TO_WAITLIST
+
+✅ Devolución NO se registra en historial
+
+✅ Waitlist sigue orden FIFO
+
+¡Copia estos endpoints en orden y ve marcando ✅ conforme los pruebes en Swagger! 💪/////////////////////////////////////////////////////////////
